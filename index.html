@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-type="software">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ledger Lens: Credit Card Fraud Detection (ML demo)</title>
+<meta name="description" content="A portfolio demo interface for machine-learning credit card fraud detection. The model is not connected yet.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="demo-bar" role="note">
+  <div class="wrap"><strong>Portfolio and learning demo.</strong> Not a production fraud system. Once a model is connected, its output is informational only, never financial advice or an automatic payment decision.</div>
+</div>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="Ledger Lens, home"><span class="mark" aria-hidden="true"></span>Ledger Lens</a>
+    <nav aria-label="Primary">
+      <a href="#workspace">Workspace</a>
+      <a href="#safeguards">Safeguards</a>
+    </nav>
+    <span class="chip" data-status-chip data-state="off"><span class="dot" aria-hidden="true"></span><span data-status-text>Model not connected</span></span>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy" data-enter>
+        <p class="eyebrow">Credit card fraud detection · machine learning</p>
+        <h1>Review card transactions for fraud risk.</h1>
+        <p class="lede">Paste one transaction row and a trained model returns a fraud probability for an analyst to review. The output is a signal, never a decision.</p>
+        <div class="actions">
+          <a class="btn primary" href="#workspace">Open the workspace</a>
+          <a class="link" href="#connection">What’s needed to connect</a>
+        </div>
+      </div>
+
+      <div class="pipeline" data-enter role="group" aria-label="Analysis pipeline status">
+        <div class="stage">
+          <span class="num" aria-hidden="true">01</span>
+          <div><h2>Transaction input</h2><p>One row of 30 numeric values.</p></div>
+          <span class="pill on">30 fields</span>
+        </div>
+        <div class="link-line" aria-hidden="true"><i></i></div>
+        <div class="stage">
+          <span class="num" aria-hidden="true">02</span>
+          <div><h2>Fraud model</h2><p>Random forest served from a Hugging Face Space.</p></div>
+          <span class="pill off" data-pill="model">Checking…</span>
+        </div>
+        <div class="link-line" aria-hidden="true"><i></i></div>
+        <div class="stage">
+          <span class="num" aria-hidden="true">03</span>
+          <div><h2>Analyst review</h2><p>A person reads the result and decides.</p></div>
+          <span class="pill off" data-pill="result">No result</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="workspace" aria-labelledby="ws-h">
+    <div class="wrap">
+      <h2 id="ws-h" class="section-h">Analysis workspace</h2>
+      <p class="section-sub">The model reads 30 numbers: Time, V1 to V28 and Amount. V1 to V28 are anonymized features from the public Kaggle dataset it was trained on, so you paste a whole row instead of typing fields one by one.</p>
+
+      <div class="ws-grid">
+        <form id="txn-form" class="panel" novalidate aria-describedby="txn-note">
+          <h3>Transaction input</h3>
+          <label class="field-label" for="row">Transaction row (JSON)</label>
+          <textarea id="row" class="row-input" rows="8" spellcheck="false" placeholder='{"Time": …, "V1": …, … "Amount": …}'></textarea>
+          <div class="row-tools"><button id="template-btn" class="btn ghost" type="button">Insert field template</button></div>
+          <p id="txn-note" class="note">Never enter full card numbers, CVV codes or PINs. This tool is not designed to receive them.</p>
+          <button id="analyze" class="btn primary" type="submit" disabled aria-describedby="analyze-why">Analyze transaction</button>
+          <p id="analyze-why" class="note">Disabled: no model is connected.</p>
+        </form>
+
+        <section class="panel" aria-labelledby="res-h">
+          <h3 id="res-h">Result</h3>
+          <div id="result" class="result" aria-live="polite">
+            <p class="empty"><strong>No analysis yet.</strong> Paste a row and choose “Analyze transaction”. The model’s output appears here.</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel connection" id="connection" aria-labelledby="conn-h">
+        <h3 id="conn-h">Connection checklist</h3>
+        <ul class="checks">
+          <li><div><strong>Endpoint URL</strong><span>Public HTTPS address of the prediction API.</span></div><span class="pill off" data-check="endpoint">Not provided</span></li>
+          <li><div><strong>Input schema</strong><span>The fields the model expects, with types.</span></div><span class="pill off" data-check="fields">Not provided</span></li>
+          <li><div><strong>Response format</strong><span>How the model returns its output.</span></div><span class="pill off" data-check="parse">Not provided</span></li>
+          <li><div><strong>Authentication</strong><span>Non-secret requirements only. Keys stay on a server.</span></div><span class="pill off" data-check="auth">Not provided</span></li>
+        </ul>
+        <button id="recheck" class="btn ghost" type="button">Check connection</button>
+      </section>
+    </div>
+  </section>
+
+  <section class="band alt" id="safeguards" aria-labelledby="sg-h">
+    <div class="wrap">
+      <h2 id="sg-h" class="section-h">Built to stay safe</h2>
+      <div class="cards">
+        <article class="card"><h3>No card data</h3><p>This interface never asks for full card numbers, CVV codes, PINs or expiry dates, and stores nothing in the browser.</p></article>
+        <article class="card"><h3>No secrets in the page</h3><p>API keys and tokens never belong in front-end code or a public repository. Anything private goes behind a server you control.</p></article>
+        <article class="card"><h3>Informational output</h3><p>A connected model’s output is a signal for a person to review. It is not financial advice and never an automatic payment decision.</p></article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">Ledger Lens is a portfolio and learning project. Built with plain HTML, CSS and JavaScript.</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
