@@ -4,7 +4,7 @@
 A portfolio and learning project: a small web interface for **credit card fraud detection with machine learning**. You paste one transaction row, and a trained model returns an estimated fraud probability for an analyst to review.
 
 **Live demo:** https://ionronit.github.io/ledger-lens/
-**Model API:** https://huggingface.co/spaces/chiikawastudy412/ledger-lens-api
+**Model API:** https://huggingface.co/spaces/ionronit/ledger-lens-api
 
 > **This is a demo, not a production fraud system.** The model's output is informational only. It is not financial advice and must never be used as an automatic payment decision.
 
