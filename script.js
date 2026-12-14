@@ -4,7 +4,7 @@
    public demo API with no key. Never add API keys or tokens to browser code. */
 
 const MODEL_CONFIG = {
-  space: "https://chiikawastudy412-ledger-lens-api.hf.space", // public Space address
+  space: "https://ionronit-ledger-lens-api.hf.space", // public Space address
   apiName: "predict",
   columns: ["Time", ...Array.from({ length: 28 }, (_, i) => "V" + (i + 1)), "Amount"],
   authNote: "None required"
