@@ -1,10 +1,8 @@
-[README.md](https://github.com/user-attachments/files/36286297/README.md)
 # Ledger Lens
 
 A portfolio and learning project: a small web interface for **credit card fraud detection with machine learning**. You paste one transaction row, and a trained model returns an estimated fraud probability for an analyst to review.
 
 **Live demo:** https://ionronit.github.io/ledger-lens/
-
 **Model API:** https://huggingface.co/spaces/ionronit/ledger-lens-api
 
 > **This is a demo, not a production fraud system.** The model's output is informational only. It is not financial advice and must never be used as an automatic payment decision.
@@ -49,6 +47,10 @@ Overall accuracy looks near-perfect because fraud is very rare in this data, so 
 No install is needed. Download the repository and open `index.html` in a browser.
 
 To use your own model API, change the `space` address at the top of `script.js`. The API must expose a Gradio endpoint named `predict` that accepts one JSON string of the 30 fields and returns `{"fraud_probability": <number>}`.
+
+## Sample rows
+
+Visitors don't have the dataset, so `samples.json` holds a few real rows from the model's held-out test split (the 20% it never trained on). The "Load sample row" menu fills the input from that file. Each row shows the dataset's recorded label, which is the ground truth and not the model's answer. Opening `index.html` directly from disk blocks this file, so use the live site or run `python -m http.server` in the folder.
 
 ## Limitations
 

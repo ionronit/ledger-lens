@@ -75,7 +75,15 @@
           <h3>Transaction input</h3>
           <label class="field-label" for="row">Transaction row (JSON)</label>
           <textarea id="row" class="row-input" rows="8" spellcheck="false" placeholder='{"Time": …, "V1": …, … "Amount": …}'></textarea>
-          <div class="row-tools"><button id="template-btn" class="btn ghost" type="button">Insert field template</button></div>
+          <div class="row-tools">
+            <div class="sample-tool" id="sample-tool" hidden>
+              <label class="sr" for="sample-select">Sample row from the public dataset</label>
+              <select id="sample-select"></select>
+              <button id="sample-btn" class="btn ghost" type="button">Load sample row</button>
+            </div>
+            <button id="template-btn" class="btn ghost" type="button">Insert field template</button>
+          </div>
+          <p id="sample-note" class="note" aria-live="polite"></p>
           <p id="txn-note" class="note">Never enter full card numbers, CVV codes or PINs. This tool is not designed to receive them.</p>
           <button id="analyze" class="btn primary" type="submit" disabled aria-describedby="analyze-why">Analyze transaction</button>
           <p id="analyze-why" class="note">Disabled: no model is connected.</p>

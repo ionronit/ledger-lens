@@ -195,3 +195,30 @@ setPill("fields", "30 fields");
 setPill("parse", "Provided");
 setPill("auth", MODEL_CONFIG.authNote);
 checkConnection();
+
+// Sample rows: real rows from the public dataset, stored in samples.json next to index.html.
+// If the file is missing, the sample menu simply stays hidden.
+async function loadSamples() {
+  try {
+    const res = await fetch("samples.json");
+    if (!res.ok) return;
+    const list = await res.json();
+    if (!Array.isArray(list) || list.length === 0) return;
+    const select = $("#sample-select");
+    list.forEach((sample, i) => {
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = "Sample " + (i + 1) + " (dataset label: " + sample.label + ")";
+      select.append(option);
+    });
+    $("#sample-btn").addEventListener("click", () => {
+      const sample = list[Number(select.value)];
+      rowInput.value = JSON.stringify(sample.row, null, 2);
+      $("#sample-note").textContent =
+        "Loaded a real row from the public dataset. The dataset labels it “" + sample.label +
+        "”. That label is the recorded truth, not the model’s answer.";
+    });
+    $("#sample-tool").hidden = false;
+  } catch (err) { /* no samples file: leave the menu hidden */ }
+}
+loadSamples();
