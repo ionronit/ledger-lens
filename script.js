@@ -58,12 +58,20 @@ async function fetchWithTimeout(url, options = {}, ms = 25000) {
   finally { clearTimeout(timer); }
 }
 
+let api = null; // { base, name }, discovered from the Space's own /info listing
+
 async function checkConnection() {
   setConnection("checking");
   for (const base of BASES) {
     try {
       const res = await fetchWithTimeout(base + "/info");
-      if (res.ok) { await res.json(); setConnection("on"); return; }
+      if (!res.ok) continue;
+      const info = await res.json();
+      const names = Object.keys((info && info.named_endpoints) || {}).map((n) => n.replace(/^\//, ""));
+      const name = names.includes(MODEL_CONFIG.apiName) ? MODEL_CONFIG.apiName : (names[0] || MODEL_CONFIG.apiName);
+      api = { base, name };
+      setConnection("on");
+      return;
     } catch (err) { /* try the next base */ }
   }
   setConnection("off");
@@ -100,19 +108,19 @@ function parseEvents(text) {
 }
 
 async function callModel(row) {
-  for (const base of BASES) {
-    const start = await fetchWithTimeout(`${base}/call/${MODEL_CONFIG.apiName}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ data: [JSON.stringify(row)] })
-    });
-    if (start.status === 404) continue;
-    if (!start.ok) throw new Error("The model service returned status " + start.status + ".");
-    const { event_id } = await start.json();
-    const res = await fetchWithTimeout(`${base}/call/${MODEL_CONFIG.apiName}/${event_id}`);
-    return parseEvents(await res.text());
+  if (!api) throw new Error("The model connection isn’t ready yet. Try “Check connection”.");
+  const url = `${api.base}/call/${api.name}`;
+  const start = await fetchWithTimeout(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ data: [JSON.stringify(row)] })
+  });
+  if (!start.ok) {
+    throw new Error("The model service returned status " + start.status + " for " + url.replace(MODEL_CONFIG.space, "") + ".");
   }
-  throw new Error("The model API wasn’t found at this address.");
+  const { event_id } = await start.json();
+  const res = await fetchWithTimeout(`${url}/${event_id}`);
+  return parseEvents(await res.text());
 }
 
 function el(tag, className, text) {
